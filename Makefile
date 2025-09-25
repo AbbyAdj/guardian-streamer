@@ -1,0 +1,51 @@
+#################################################################################
+#
+# Makefile to build the project
+#
+#################################################################################
+
+REGION = eu-west-2
+PYTHON_INTERPRETER = python
+SHELL := /bin/bash
+PYTHONPATH=$(shell pwd)
+
+## Create python interpreter environment.
+create-environment:
+	@if [ ! -d "venv" ]; then \
+		echo ">>> Creating virtual environment..."; \
+		$(PYTHON_INTERPRETER) -m venv venv; \
+	else \
+		echo ">>> venv already exists, skipping creation."; \
+	fi
+# Create-environment only exists if venv/ doesn't already exist
+
+##set python path
+set-pythonpath:
+	export PYTHONPATH=$(PYTHONPATH)
+## Build the environment requirements
+requirements: create-environment
+	source venv/bin/activate && pip install -r requirements.txt -r requirements-dev.txt
+
+################################################################################################################
+
+## Run the security test (bandit)
+security-test:
+	source venv/bin/activate && bandit -lll */*.py *c/*/*.py
+
+## Run the black code check
+run-black:
+	source venv/bin/activate && black ./src ./tests
+
+## Run the unit tests
+run-pytest:
+	source venv/bin/activate && PYTHONPATH=${PYTHONPATH} pytest -p no:logging || true
+
+check-coverage:
+	source venv/bin/activate && PYTHONPATH=${PYTHONPATH} coverage run --omit 'venv/*' -m pytest -p no:logging && coverage report -m || true
+
+## Run all checks
+run-checks: security-test run-black run-pytest check-coverage
+
+## Run everything
+run-all: requirements run-checks
+	echo 'Makefile completed!'
