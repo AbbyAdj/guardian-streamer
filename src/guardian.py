@@ -26,8 +26,12 @@ def get_articles(search_term: str, date_from: str | None = None) -> Messages:
     Returns:
         Messages (Dict[str, List[MessageRecord]]): A dict of key results to value, list of results
     """
+    if not search_term:
+        raise ValueError("Please provide an appropriate string value for the search term")
+    
     output = {"results": []}
     query_params = {"api-key": GUARDIAN_API_KEY, "q": search_term, "order-by": "newest"}
+    # TODO Validate the date_from input
     if date_from:
         query_params.update({"from-date": date_from})
     try:
