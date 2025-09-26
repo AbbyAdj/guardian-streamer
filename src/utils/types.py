@@ -2,7 +2,7 @@ from enum import Enum
 from typing import Dict, List, TypedDict, TypeAlias
 
 
-class StreamMode(Enum):
+class StreamMode(str, Enum):
     provisioned = "PROVISIONED"
     on_demand = "ON_DEMAND"
 
