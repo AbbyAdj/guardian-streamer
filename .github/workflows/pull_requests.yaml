@@ -19,17 +19,31 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      
+
       - name: Run Make
         run: |
           make requirements
           make run-checks
 
+  check-for-terraform-folder:
+    name: check-for-terraform-folder
+    runs-on: ubuntu-latest
+    outputs: 
+      folder-exists: ${{ steps.check_folder.outputs.exists }}
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v4
+
+      - name: Check for folder existence
+        id: check_folder
+        run: echo "exists=$(if [ -d "../terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
+
   check-infrastructure:
     name: check-infrastructure
     runs-on: ubuntu-latest
     environment: dev
-    needs: run-tests
+    needs: check-for-terraform-folder
+    if: needs.check-for-terraform-folder.outputs.folder-exists == 'true'
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
@@ -40,7 +54,7 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
-          
+
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3
 
