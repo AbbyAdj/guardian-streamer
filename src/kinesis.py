@@ -61,7 +61,12 @@ def publish_to_stream(
         Dict[str, List]: A dict of successful and failed put actions. The successful list contains the shardId and sequenceNumber. The failed list contains the failed record.
     """
     if not partition_key:
+        # might not be needed, confirm this then write test for this
         raise NoPartitionKeyProvided("You must provide a valid partion key, please try again.")
+    
+    if len(records) == 0:
+        return # TODO: Log appropriate error
+    
     output = {"successful": [], "failed": []}
     for record in records:
         # Used put_record instead of put_records cause the latter does not give enough info to be able to retry
