@@ -3,7 +3,7 @@ from pprint import pprint
 from datetime import date, datetime
 from dotenv import load_dotenv
 import requests
-from src.utils.types import Messages, MessageRecord
+from src.data_streamer.utils.types import Messages, MessageRecord
 
 load_dotenv(override=True)
 

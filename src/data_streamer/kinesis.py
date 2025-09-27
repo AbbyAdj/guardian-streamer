@@ -1,7 +1,7 @@
 import json
 from typing import Dict, List
 from mypy_boto3_kinesis.client import KinesisClient
-from src.utils.types import StreamMode
+from src.data_streamer.utils.types import StreamMode
 
 # TODO: ADD LOGS FOR THE EXCEPTIONS
 
