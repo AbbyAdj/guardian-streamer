@@ -20,6 +20,13 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Create .env file for testing
+        env:
+          GUARDIAN_API_KEY: ${{ secrets.GUARDIAN_API_KEY }} 
+        run: |
+          echo "GUARDIAN_API_KEY=$GUARDIAN_API_KEY" > .env
+          echo "Created .env file for tests"
+
       - name: Run Make
         run: |
           make requirements
