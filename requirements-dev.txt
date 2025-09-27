@@ -3,4 +3,4 @@ pytest-testdox
 bandit
 black
 coverage
-typer
+moto[all]
