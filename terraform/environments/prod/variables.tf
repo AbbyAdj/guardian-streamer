@@ -1,19 +1,17 @@
 
 variable "environment" {
   type    = string
-  default = "dev"
+  default = "prod"
 }
 
 variable "aws_region" {
   description = "AWS region"
   type        = string
-  default     = "us-west-2"
 }
 
 
 variable "project_name" {
   type    = string
-  default = "data-streamer-project"
 }
 
 variable "repo_link" {

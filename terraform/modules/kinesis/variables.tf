@@ -19,7 +19,6 @@ variable "retention_period" {
 
 variable "stream_mode" {
     type = string
-    default = "ON_DEMAND"
 }
 
 variable "environment" {

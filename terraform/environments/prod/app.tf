@@ -1,7 +1,4 @@
-# CHANGE ENVIRONMENT TO PROD AFTER PROJECT COMPLETION
-
-# export TF_VAR_my_ip_address=$(curl -s https://api.ipify.org)/32
-
+# PROD
 
 # Backend
 
@@ -33,10 +30,9 @@ module "kinesis" {
 }
 
 
-module "iam_roles" {
+module "iam" {
   source      = "../../modules/iam"
   kinesis_arn = module.kinesis.kinesis_arn
 }
-
 
 
