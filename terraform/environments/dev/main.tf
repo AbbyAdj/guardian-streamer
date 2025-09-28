@@ -25,7 +25,7 @@ provider "aws" {
 
 
 module "kinesis" {
-  source       = "../../modules/kinesis"
+  source       = "../../modules/iam"
   project_name = var.project_name
   stream_name  = var.stream_name
   stream_mode  = var.stream_mode
@@ -33,10 +33,9 @@ module "kinesis" {
 }
 
 
-module "iam_roles" {
+module "iam" {
   source      = "../../modules/iam"
   kinesis_arn = module.kinesis.kinesis_arn
 }
-
 
 
