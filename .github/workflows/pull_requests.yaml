@@ -43,7 +43,7 @@ jobs:
 
       - name: Check for folder existence
         id: check_folder
-        run: echo "exists=$(if [ -d "../terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
+        run: echo "exists=$(if [ -d "../../terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
 
   check-infrastructure:
     name: check-infrastructure
