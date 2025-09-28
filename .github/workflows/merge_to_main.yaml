@@ -63,14 +63,14 @@ jobs:
       - name: Install Terraform
         uses: hashicorp/setup-terraform@v3
       
-      - name: Terraform Init
-        working-directory: terraform
-        run: terraform init
-
-      - name: Terraform Plan
-        working-directory: terraform
-        run: terraform plan
-
-      - name: Terraform Apply
-        working-directory: terraform
-        run: terraform apply -auto-approve
+      
+      - name: Terraform Run
+        working-directory: terraform/environments/prod
+        env: 
+          TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
+          TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
+          TF_VAR_stream_mode: ${{ secrets.STREAM_MODE }}
+        run: |
+          terraform init
+          terraform plan
+          terraform apply -auto-approve

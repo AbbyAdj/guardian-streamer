@@ -66,9 +66,11 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Init
-        working-directory: terraform
-        run: terraform init
-
-      - name: Terraform Plan
-        working-directory: terraform
-        run: terraform plan
+        working-directory:  terraform/environments/prod
+        env: 
+          TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
+          TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
+          TF_VAR_stream_mode: ${{ secrets.STREAM_MODE }}
+        run: |
+          terraform init
+          terraform plan
