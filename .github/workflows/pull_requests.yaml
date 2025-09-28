@@ -68,12 +68,12 @@ jobs:
       - name: Terraform Init
         working-directory:  terraform/environments/prod
         env: 
-          TF_VAR_bucket: ${{ secrets.BACKEND_BUCKET }}
-          TF_VAR_key: ${{ secrets.BACKEND_BUCKET_KEY }}
-          TF_VAR_region: ${{ secrets.AWS_REGION }}
           TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
           TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
           TF_VAR_stream_mode: ${{ secrets.STREAM_MODE }}
         run: |
-          terraform init
+          terraform init \
+            -backend-config="bucket=${{ secrets.BACKEND_BUCKET }}" \
+            -backend-config="key=${{ secrets.BACKEND_BUCKET_KEY }}" \
+            -backend-config="region=${{ secrets.AWS_REGION }}"
           terraform plan
