@@ -41,9 +41,6 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
-      - name: Dir
-        run: ls -la
-
       - name: Check for folder existence
         id: check_folder
         run: echo "exists=$(if [ -d "terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
@@ -71,6 +68,9 @@ jobs:
       - name: Terraform Init
         working-directory:  terraform/environments/prod
         env: 
+          TF_VAR_bucket: ${{ secrets.BACKEND_BUCKET }}
+          TF_VAR_key: ${{ secrets.BACKEND_BUCKET_KEY }}
+          TF_VAR_region: ${{ secrets.AWS_REGION }}
           TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
           TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
           TF_VAR_stream_mode: ${{ secrets.STREAM_MODE }}
