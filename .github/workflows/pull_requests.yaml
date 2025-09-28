@@ -41,6 +41,9 @@ jobs:
       - name: Checkout Repo
         uses: actions/checkout@v4
 
+      - name: Dir
+        run: ls -la
+        
       - name: Check for folder existence
         id: check_folder
         run: echo "exists=$(if [ -d ".terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
