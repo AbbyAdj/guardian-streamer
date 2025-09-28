@@ -18,10 +18,11 @@ def example_article():
 
 # MOCKS & FIXTURES FOR REQUESTS
 
+GUARDIAN_REQUESTS_PATH = "src.data_streamer.guardian.requests.get"
 
 @pytest.fixture
 def mock_requests_200():
-    with patch("src.guardian.requests.get") as mock:
+    with patch(GUARDIAN_REQUESTS_PATH) as mock:
         mock_get = mock.return_value
         mock_get.status_code = 200
         mock_get.json.return_value = {
@@ -56,7 +57,7 @@ def mock_requests_200():
 
 @pytest.fixture
 def mock_requests_404():
-    with patch("src.guardian.requests.get") as mock:
+    with patch(GUARDIAN_REQUESTS_PATH) as mock:
         mock_get = mock.return_value
         mock_get.status_code = 404
         yield mock_get
@@ -64,7 +65,7 @@ def mock_requests_404():
 
 @pytest.fixture
 def mock_requests_timeout():
-    with patch("src.guardian.requests.get") as mock:
+    with patch(GUARDIAN_REQUESTS_PATH) as mock:
         mock.side_effect = Timeout()
         yield mock
 

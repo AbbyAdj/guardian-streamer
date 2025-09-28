@@ -2,8 +2,7 @@ from typing import List
 import pytest
 from unittest.mock import Mock, patch
 from requests.exceptions import Timeout
-from src.guardian import get_articles
-from src.utils.types import Messages, MessageRecord
+from src.data_streamer.guardian import get_articles
 
 
 class TestGetArticles:
@@ -56,4 +55,3 @@ class TestLogsByGetArticles:
 
     def test_logs_errors_for_other_exceptions(self, mock_requests_200):
         pass
-

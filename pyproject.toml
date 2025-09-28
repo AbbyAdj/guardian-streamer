@@ -1,0 +1,36 @@
+[project]
+name = "data_streaming_project"
+dynamic= ["version"]
+authors = [{ name = "Abigail Adjei", email = "abbyadjei9@gmail.com" }]
+description = "A tool which calls from the Guardian API and pushes results to a message broker"
+readme = "README.md"
+requires-python = ">=3.12"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+]
+license = "MIT"
+license-files = ["LICEN[CS]E*"]
+dependencies = [
+    "requests==2.32.5",
+    "boto3",
+    "boto3-stubs[full]==1.40.36",
+    "python-dotenv",
+    "typer",
+]
+
+[build-system]
+requires = ["hatchling >= 1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/data_streamer/__about__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/data_streamer"]
+
+[project.scripts]
+data_streamer = "data_streamer.cli:app"
+
+[project.urls]
+Repository = "https://github.com/AbbyAdj/guardian-streamer"
