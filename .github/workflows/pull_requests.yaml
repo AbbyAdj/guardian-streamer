@@ -43,14 +43,14 @@ jobs:
 
       - name: Check for folder existence
         id: check_folder
-        run: echo "exists=$(if [ -d "../terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
+        run: echo "exists=$(if [ -d "terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
 
   check-infrastructure:
     name: check-infrastructure
     runs-on: ubuntu-latest
     environment: dev
     needs: check-for-terraform-folder
-    if: needs.check-for-terraform-folder.outputs.folder-exists == 'true'
+    if: ${{needs.check-for-terraform-folder.outputs.folder-exists}} == 'true'
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v4
@@ -66,9 +66,14 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Init
-        working-directory: terraform
-        run: terraform init
-
-      - name: Terraform Plan
-        working-directory: terraform
-        run: terraform plan
+        working-directory:  terraform/environments/prod
+        env: 
+          TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
+          TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
+          TF_VAR_stream_mode: ${{ secrets.STREAM_MODE }}
+        run: |
+          terraform init \
+            -backend-config="bucket=${{ secrets.BACKEND_BUCKET }}" \
+            -backend-config="key=${{ secrets.BACKEND_BUCKET_KEY }}" \
+            -backend-config="region=${{ secrets.AWS_REGION }}"
+          terraform plan
