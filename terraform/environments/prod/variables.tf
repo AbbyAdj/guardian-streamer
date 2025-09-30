@@ -4,12 +4,6 @@ variable "environment" {
   default = "prod"
 }
 
-variable "aws_region" {
-  description = "AWS region"
-  type        = string
-}
-
-
 variable "project_name" {
   type    = string
 }
