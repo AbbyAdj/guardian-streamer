@@ -13,26 +13,9 @@ jobs:
     - run: |
         echo The PR was merged. Beginning deployment......
 
-  setup-environment:
-    name: setup-environment
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repo
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      
-      - name: Run Make
-        run: |
-          make requirements
-
   check-for-terraform-folder:
     name: check-for-terraform-folder
     runs-on: ubuntu-latest
-    needs: setup-environment
     outputs: 
       folder-exists: ${{ steps.check_folder.outputs.exists }}
     steps:
