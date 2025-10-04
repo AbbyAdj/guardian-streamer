@@ -2,7 +2,7 @@ from pathlib import Path
 import subprocess
 import typer
 from typing_extensions import Annotated
-from utils.types import StreamMode
+from src.data_streamer.utils.types import StreamMode
 from src.data_streamer.main import message_publisher
 import rich
 import questionary
