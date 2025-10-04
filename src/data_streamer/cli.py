@@ -8,20 +8,8 @@ import rich
 import questionary
 
 app = typer.Typer(pretty_exceptions_show_locals=False, pretty_exceptions_short=False)
-terraform_dir = Path(__file__).parent / "terraform/environments/prod"
 
-# ASK IF BROKER EXISTS/ IF THEY WANT TO CREATE A NEW DATA STREAM
-# IF YES:
-    # CREATE PROD.HCL, ASK  FOR BACKEND BUCKET NAME, KEY & REGION (MUST BE CREATED BEFOREHAND)
-    # PROMPT FOR VARIABLES:
-        # PROJECT NAME: COULD BE ANYTHING, JUST NEED ONE FOR THE STREAM NAME
-        # REPO LINK: DEFAULTS TO THE ONE FROM THE PROJECT
-        # STREAM NAME: ACTUAL NAME OF THE STREAM
-        # STREAM MODE: ON_DEMAND / PROVISIONED
-    # RUN TERRAFORM COMMANDS (USE SUBPROCESS)
-        # terraform init -backend-config.......k,v pairs
-        # terraform plan
-        # terraform apply -auto-approve if they are happy
+terraform_dir = Path(__file__).parent / "terraform/environments/prod"
 
 @app.command(name="setup-infra")
 def setup_terraform():
@@ -161,6 +149,10 @@ def return_results(
     
     rich.print(broker_results)
 
+
+# no records pushed
+#  last record
+# shard number and no of record in shards
 
 if __name__ == "__main__":
     app()
