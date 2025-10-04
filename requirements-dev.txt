@@ -4,3 +4,4 @@ bandit
 black
 coverage
 moto[all]
+build

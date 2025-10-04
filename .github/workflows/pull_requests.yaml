@@ -43,7 +43,7 @@ jobs:
 
       - name: Check for folder existence
         id: check_folder
-        run: echo "exists=$(if [ -d "terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
+        run: echo "exists=$(if [ -d "src/data_streamer/terraform" ]; then echo 'true'; else echo 'false'; fi)" >> $GITHUB_OUTPUT
 
   check-infrastructure:
     name: check-infrastructure
@@ -66,7 +66,7 @@ jobs:
         uses: hashicorp/setup-terraform@v3
 
       - name: Terraform Init
-        working-directory:  terraform/environments/prod
+        working-directory:  src/data_streamer/terraform/environments/prod
         env: 
           TF_VAR_project_name: ${{ secrets.PROJECT_NAME }}
           TF_VAR_stream_name: ${{ secrets.STREAM_NAME }}
