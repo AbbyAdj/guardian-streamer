@@ -6,10 +6,24 @@ from src.data_streamer.utils.types import StreamMode
 from src.data_streamer.main import message_publisher
 import rich
 import questionary
+from questionary import Style
 
 app = typer.Typer(pretty_exceptions_show_locals=False, pretty_exceptions_short=False)
 
 terraform_dir = Path(__file__).parent / "terraform/environments/prod"
+
+custom_style_fancy = Style([
+    ('qmark', 'fg:#673ab7 bold'),       # token in front of the question
+    ('question', 'bold'),               # question text
+    ('answer', 'fg:#f44336 bold'),      # submitted answer text behind the question
+    ('pointer', 'fg:#673ab7 bold'),     # pointer used in select and checkbox prompts
+    ('highlighted', 'fg:#673ab7 bold'), # pointed-at choice in select and checkbox prompts
+    ('selected', 'fg:#cc5454'),         # style for a selected item of a checkbox
+    ('separator', 'fg:#cc5454'),        # separator in lists
+    ('instruction', ''),                # user instructions for select, rawselect, checkbox
+    ('text', ''),                       # plain text
+    ('disabled', 'fg:#858585 italic')   # disabled choices for select and checkbox prompts
+])
 
 @app.command(name="setup-infra")
 def setup_terraform():
@@ -97,12 +111,13 @@ def setup_terraform():
 
 @app.command(name="teardown-infra")
 def destroy_terraform():
-    project_name = typer.prompt("Enter the project name...", default="project")
-    repo_link = typer.prompt("Enter the link to the repo, if one is not provided, the creator's repo will be used as a tag value", default="")
-    stream_name = typer.prompt("Enter the name of the stream...", default="stream")
+    project_name = questionary.text("Enter the project name...", default="test").ask()
+    repo_link = questionary.text("Enter the link to the repo, if one is not provided, the creator's repo will be used as a tag value", default="").ask()
+    stream_name = questionary.text("Enter the name of the stream...", default="stream").ask()
     stream_mode = questionary.select(
         "Which stream mode did you use for the stream",
-        choices = [mode.value for mode in StreamMode]
+        choices = [mode.value for mode in StreamMode],
+        style=custom_style_fancy
                                             ).ask()
     
     vars = [
