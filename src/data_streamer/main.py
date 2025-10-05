@@ -1,11 +1,16 @@
 import inspect
+import logging
 import boto3
 from mypy_boto3_kinesis.client import KinesisClient
 from src.data_streamer.guardian import get_articles
 from src.data_streamer.kinesis import publish_to_stream, NoPartitionKeyProvided
 
-# TODO: USE PROPER LOGGING ESPECIALLY FOR API CALLS
-
+logger = logging.getLogger(__name__)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
 
 class NoArticlesReturned(Exception):
     pass
@@ -36,15 +41,15 @@ def message_publisher(
         NoArticlesReturned: Raised when there was no output from the API. Could be because there was an API error and the program exited but the error was handled. \n
 
     Returns: \n
-        Dict[str, List]: Results detailing successful (shardId and sequenceNumber) and failed records (failed record). \n
+        List: Results detailing failed records. \n
     """
 
     if kinesis_client is None:
         kinesis_client = get_kinesis_client()
 
     articles = get_articles(search_term=search_term, date_from=date_from)
-
-    if articles["results"] == 0:
+    
+    if len(articles["results"]) == 0:
         raise NoArticlesReturned("No articles were returned from the api call")
 
     try:
@@ -54,22 +59,46 @@ def message_publisher(
             records=articles["results"],
             partition_key=partition_key
         )
-        return broker_results
-    except NoPartitionKeyProvided:  
-        print("You must provide a partion key, please try again.")
 
-    # TODO: INITIALIZE THE RETRY FOR FAILED RECORDS
+        if len(broker_results["failed"]) == 0:
+            return []
+        
+        retries = 2
+        failed_records = broker_results["failed"]
+
+        for retry in range(retries):
+            retry += 1
+            logger.info(
+                "%s record(s) failed to push. Initializing retry %s/%s",
+                len(failed_records),
+                retry,
+                retries
+                )
+            
+            broker_results = publish_to_stream(
+                kinesis_client=kinesis_client,
+                stream_name=message_broker_ref,
+                records=failed_records,
+                partition_key=partition_key
+                )
+            
+            failed_records = broker_results["failed"]
+
+            if len(failed_records) == 0:
+                break
+        
+        return failed_records
+
+    except NoPartitionKeyProvided:  
+        logger.error("You must provide a partition key for the kinesis stream put record action.")
 
 
 if __name__ == "__main__":
-    kinesis_client = boto3.client("kinesis")
     results = message_publisher(
-        kinesis_client=kinesis_client,
         search_term="python",
         message_broker_ref="test-stream",
-        date_from="2025-09-01",
+        date_from="2025-09-20",
         partition_key="test_key",
     )
-    from pprint import pprint
 
-    pprint(results)
+    # pprint(results)
