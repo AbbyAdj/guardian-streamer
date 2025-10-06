@@ -17,43 +17,6 @@ logging.basicConfig(
 )
 
 
-def create_stream(
-    kinesis_client: KinesisClient,
-    stream_name: str,
-    stream_mode: StreamMode,
-    shard_count: int = 1,
-    *tags,
-):
-    """Creates a kinesis stream
-
-    Args:
-        kinesis_client (KinesisClient): A kinesis client.
-        stream_name (str): The name of the stream.
-        stream_mode (PROVISIONED | ON_DEMAND, StreamMode): The mode of the stream.
-        shard_count (int, optional): The number of shards for the stream. Defaults to 1.
-    """
-    try:
-        kinesis_client.create_stream(
-            StreamName=stream_name,
-            ShardCount=shard_count,
-            StreamModeDetails={"StreamMode": stream_mode.value},
-        )
-    except kinesis_client.exceptions.ResourceInUseException as e:
-        print(
-            "The resource is not available for this operation. For successful operation, the resource must be in the ACTIVE state."
-        )
-
-    except kinesis_client.exceptions.LimitExceededException as e:
-        print(
-            "The requested resource exceeds the maximum number allowed, or the number of concurrent stream requests exceeds the maximum number allowed."
-        )
-
-    except kinesis_client.exceptions.InvalidArgumentException as e:
-        print(
-            "A specified parameter exceeds its restrictions, is not supported, or can't be used. For more information, see the returned message."
-        )
-
-
 def publish_to_stream(
     kinesis_client: KinesisClient,
     stream_name: str,
