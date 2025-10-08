@@ -30,18 +30,10 @@ def publish_to_stream(
         stream_name (str): The name of the stream to publish to
         records (list): A list of records
         partition_key (str): The partition key to be used in hashing to shards.
-
-    Raises:
-        NoPartitionKeyProvided: If the partition key value is None, the error will be raised.
-
+        
     Returns:
         Dict[str, List]: A dict of successful and failed put actions. The successful list contains the shardId and sequenceNumber. The failed list contains the failed record.
     """
-    if not partition_key:
-        # might not be needed, confirm this then write tests for this
-        raise NoPartitionKeyProvided(
-            "You must provide a valid partion key, please try again."
-        )
 
     output = {"successful": [], "failed": []}
 
