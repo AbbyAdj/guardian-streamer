@@ -4,6 +4,11 @@ from src.data_streamer.main import message_publisher, NoArticlesReturned
 
 
 class TestMessagePublisher:
+
+    @pytest.mark.skip("")
+    def test_raises_error_for_missing_guardian_key(self):
+        pass
+    
     def test_returns_empty_list_for_successful_pushes_to_stream(
         self, mock_requests_200, client_with_stream
     ):
