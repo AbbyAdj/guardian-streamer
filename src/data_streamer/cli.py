@@ -26,22 +26,35 @@ custom_style_fancy = Style([
 ])
 
 @app.command(name="setup-infra")
-def setup_terraform():
-    rich.print("Prepare details for backend s3 storage")
+def setup_terraform(
+    bucket: str | None = typer.Option(None, "--bucket", help="The bucket name of the backend s3 storage"), 
+    key: str | None = typer.Option("terraform/terraform.tfstate", "--key", help="The name of the tfstate file. Default is terraform/terraform.tfstate"), 
+    region: str | None = typer.Option(None, "--region", help="The aws region of the backend s3"), 
+    project_name: str | None = typer.Option(None, "--project-name", help="The name of the project. To be appended to the stream name"),
+    repo_link: str | None = typer.Option(None, "--repo-link", help="The link of the repo. Defaults to the creator's repo"),
+    stream_name: str | None = typer.Option(None, "--stream-name", help="The name of the kinesis stream"),
+    stream_mode: str | None = typer.Option(None, "--stream-mode", help="Either PROVISIONED or ON_DEMAND"),
+):
+    
+    questionary.print("Prepare details for backend s3 storage if already not provided", style="bold italic fg:ansimagenta")
 
-    bucket = typer.prompt("Enter the bucket name for the backend tfstate storage...", default="abby-123")
-    key = typer.prompt("Enter the name of the tfstate file. If one is not chosen, it will default to terraform/terraform.tfstate", default="terraform/terraform.tfstate")
-    region = typer.prompt("Enter your aws region",  default="eu-west-2")
-    print_stdout = questionary.select(
-        "Would you like all outputs to be printed to the console?",
-        choices = ["Yes", "No"]).ask()
+    # TERRAFORM INIT
+
+    if not bucket:
+        bucket = questionary.text("Enter the bucket name for the backend tfstate storage...", default="abby-123").ask()
+    if not key:
+        key = questionary.text("Enter the name of the tfstate file. Default is terraform/terraform.tfstate", default="terraform/terraform.tfstate").ask()
+    if not region:
+        region = questionary.text("Enter your aws region", default="eu-west-2").ask()
+
+    print_stdout = questionary.confirm("Would you like all outputs to be printed to the console?").ask()
 
     backend_config = [
         f"-backend-config=bucket={bucket}", 
         f"-backend-config=key={key}", 
         f"-backend-config=region={region}"]
     
-    rich.print("Beginning Terraform init.....")
+    questionary.print("Beginning Terraform init.....", style="bold italic fg:ansimagenta")
 
     init_result = subprocess.run(
         args=["terraform", "init", *backend_config], 
@@ -51,29 +64,32 @@ def setup_terraform():
         check=True
         )
 
-    if print_stdout == "Yes":
+    if print_stdout:
         print(init_result.stdout)
     else:
-        rich.print("Terraform has been successfully initialised!")
+        questionary.print("Terraform has been successfully initialised!", style="bold italic fg:ansigreen")
     
-    project_name = typer.prompt("Enter the project name. This would be appended to the stream name...", default="project")
-    repo_link = typer.prompt("Enter the link to the repo, if one is not provided, the creator's repo will be used as a tag value", default="")
-    stream_name = typer.prompt("Enter the name of the stream...", default="stream")
-    stream_mode = questionary.select(
-        "Choose one of the stream modes available",
-        choices = [mode.value for mode in StreamMode]
-                                            ).ask()
+    # TERRAFORM PLAN
+    if not region:
+        project_name = questionary.text("Enter the project name. This would be appended to the stream name...", default="test").ask()
+    if not stream_name:
+        stream_name = questionary.text("Enter the name of the stream...", default="stream").ask()
+    if not stream_mode:
+        stream_mode = questionary.select(
+            "Choose one of the stream modes available",
+            choices = [mode.value for mode in StreamMode]
+                                                ).ask()
     
     vars = [
         f"-var=project_name={project_name}",
         f"-var=stream_name={stream_name}",
-        f"-var=stream_mode={stream_mode}"
+        f"-var=stream_mode={stream_mode.upper()}"
     ]
     
     if repo_link != "":
         vars.append(f"-var=repo_link={repo_link}")
 
-    rich.print("Beginning Terraform plan.....")
+    questionary.print("Beginning Terraform plan.....", style="bold italic fg:ansimagenta")
 
     plan_result = subprocess.run(
         args=["terraform", "plan", *vars],
@@ -83,17 +99,16 @@ def setup_terraform():
         check=True
     )
 
-    if print_stdout == "Yes":
+    if print_stdout:
         print(plan_result.stdout)
     else:
-        rich.print("All resouces are ready to be set up!")
+        questionary.print("The stream is to be ready to be set up!", style="bold italic fg:ansimagenta")
 
-    apply_question = questionary.select(
-        "Are you happy to proceed with setting up the infrastructure?",
-        choices = ["Yes", "No"]).ask()
+    # TERRAFORM APPLY
+    apply_question = questionary.confirm("Are you happy to proceed with setting up the infrastructure?").ask()
     
-    if apply_question == "No":
-        rich.print("The process has been cancelled.")
+    if not apply_question:
+        questionary.print("The process has been cancelled.", style="bold italic fg:ansired")
 
     else:
         apply_result = subprocess.run(
@@ -103,10 +118,10 @@ def setup_terraform():
             text = True,
             check=True
         )
-        if print_stdout == "Yes":
+        if print_stdout:
             print(apply_result.stdout)
         else:
-            rich.print("Your infrastructure has been set up successfully!")
+            questionary.print("Your infrastructure has been set up successfully!", style="bold italic fg:ansigreen")
 
 
 @app.command(name="teardown-infra")
@@ -129,12 +144,10 @@ def destroy_terraform():
     if repo_link != "":
         vars.append(f"-var=repo_link={repo_link}")
 
-    destroy = questionary.select(
-        "Are you sure you want to destroy ALL infrastructure?",
-        choices = ["Yes", "No"]).ask()
+    destroy = questionary.confirm("Are you sure you want to destroy ALL infrastructure?").ask()
     
     if destroy == "No":
-        rich.print("Cancelling process....")
+        questionary.print("Cancelling process....", style="bold italic fg:ansired")
         return
     
     result = subprocess.run(
@@ -147,7 +160,7 @@ def destroy_terraform():
         )
 
     if result.returncode == 0:
-        rich.print("All resources have been torn down.")
+        questionary.print("All resources have been torn down.", style="bold italic fg:ansigreen")
     else:
         print(result.stderr)
     
@@ -162,12 +175,8 @@ def return_results(
 
     broker_results =  message_publisher(search_term, message_broker_ref, partition_key, date_from)
     
-    rich.print(broker_results)
+    # rich.print(broker_results)
 
-
-# no records pushed
-#  last record
-# shard number and no of record in shards
 
 if __name__ == "__main__":
     app()
