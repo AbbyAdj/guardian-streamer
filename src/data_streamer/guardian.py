@@ -9,12 +9,6 @@ from src.data_streamer.utils.types import Messages, MessageRecord
 load_dotenv(override=True)
 
 GUARDIAN_ENDPOINT = "https://content.guardianapis.com/search"
-GUARDIAN_API_KEY = os.environ.get("GUARDIAN_API_KEY")
-
-if not GUARDIAN_API_KEY:
-    raise RuntimeError(
-        "No value defined for the guardian api key. Please export this as an environment variable or set one in your .env file"
-    )
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(
@@ -23,7 +17,7 @@ logging.basicConfig(
     datefmt='%Y-%m-%d %H:%M:%S',
     )
 
-def get_articles(search_term: str, date_from: str | None = None) -> Messages:
+def get_articles(search_term: str, date_from: str | None = None, guardian_api_key: str | None = None) -> Messages:
     """Get all articles from the Guardian api and returns up to ten most recent results.
 
     Args:
@@ -39,7 +33,7 @@ def get_articles(search_term: str, date_from: str | None = None) -> Messages:
     
     output = {"results": []}
 
-    query_params = {"api-key": GUARDIAN_API_KEY, "q": search_term, "order-by": "newest"}
+    query_params = {"api-key": guardian_api_key, "q": search_term, "order-by": "newest"}
     # TODO Validate the date_from input
 
     if date_from:
