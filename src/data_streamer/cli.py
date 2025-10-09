@@ -6,6 +6,7 @@ from src.data_streamer.utils.types import StreamMode
 from src.data_streamer.main import message_publisher
 import rich
 import questionary
+from yaspin import yaspin
 from questionary import Style
 
 app = typer.Typer(pretty_exceptions_show_locals=False, pretty_exceptions_short=False)
@@ -34,8 +35,9 @@ def setup_terraform(
     repo_link: str | None = typer.Option(None, "--repo-link", help="The link of the repo. Defaults to the creator's repo"),
     stream_name: str | None = typer.Option(None, "--stream-name", help="The name of the kinesis stream"),
     stream_mode: str | None = typer.Option(None, "--stream-mode", help="Either PROVISIONED or ON_DEMAND"),
+    print_stdout: bool | None = typer.Option(None, "--print / --no-print", help="True if you want the outputs to be printed else False"),
+    auto_apply: bool | None = typer.Option(None, "--apply / --confirm-apply", help="If you want the outputs to be printed to the console"),
 ):
-    
     questionary.print("Prepare details for backend s3 storage if already not provided", style="bold italic fg:ansimagenta")
 
     # TERRAFORM INIT
@@ -47,7 +49,8 @@ def setup_terraform(
     if not region:
         region = questionary.text("Enter your aws region", default="eu-west-2").ask()
 
-    print_stdout = questionary.confirm("Would you like all outputs to be printed to the console?").ask()
+    if print_stdout is None:
+        print_stdout = questionary.confirm("Would you like all outputs to be printed to the console?").ask()
 
     backend_config = [
         f"-backend-config=bucket={bucket}", 
@@ -56,13 +59,17 @@ def setup_terraform(
     
     questionary.print("Beginning Terraform init.....", style="bold italic fg:ansimagenta")
 
-    init_result = subprocess.run(
-        args=["terraform", "init", *backend_config], 
-        cwd=terraform_dir,
-        stdout= subprocess.PIPE,
-        text = True,
-        check=True
-        )
+    MAGENTA = "\033[95m"
+
+    with yaspin(text=f"{MAGENTA}Running terraform init", color="magenta") as sp:
+        sp.color = "magenta"
+        init_result = subprocess.run(
+            args=["terraform", "init", *backend_config], 
+            cwd=terraform_dir,
+            stdout= subprocess.PIPE,
+            text = True,
+            check=True
+            )
 
     if print_stdout:
         print(init_result.stdout)
@@ -70,7 +77,7 @@ def setup_terraform(
         questionary.print("Terraform has been successfully initialised!", style="bold italic fg:ansigreen")
     
     # TERRAFORM PLAN
-    if not region:
+    if not project_name:
         project_name = questionary.text("Enter the project name. This would be appended to the stream name...", default="test").ask()
     if not stream_name:
         stream_name = questionary.text("Enter the name of the stream...", default="stream").ask()
@@ -86,7 +93,7 @@ def setup_terraform(
         f"-var=stream_mode={stream_mode.upper()}"
     ]
     
-    if repo_link != "":
+    if repo_link:
         vars.append(f"-var=repo_link={repo_link}")
 
     questionary.print("Beginning Terraform plan.....", style="bold italic fg:ansimagenta")
@@ -105,19 +112,23 @@ def setup_terraform(
         questionary.print("The stream is to be ready to be set up!", style="bold italic fg:ansimagenta")
 
     # TERRAFORM APPLY
-    apply_question = questionary.confirm("Are you happy to proceed with setting up the infrastructure?").ask()
-    
-    if not apply_question:
-        questionary.print("The process has been cancelled.", style="bold italic fg:ansired")
+        
+    if not auto_apply:
+        auto_apply = questionary.confirm("Are you happy to proceed with setting up the infrastructure?").ask()
+        if not auto_apply:
+            questionary.print("The process has been cancelled.", style="bold italic fg:ansired")
 
     else:
-        apply_result = subprocess.run(
-            args=["terraform", "apply", "--auto-approve", *vars],
-            cwd=terraform_dir,
-            stdout= subprocess.PIPE,
-            text = True,
-            check=True
-        )
+        questionary.print("Beginning apply....", style="bold italic fg:ansimagenta")
+
+        with yaspin(text=f"{MAGENTA}Running terraform plan", color="magenta") as sp:
+            apply_result = subprocess.run(
+                args=["terraform", "apply", "--auto-approve", *vars],
+                cwd=terraform_dir,
+                stdout= subprocess.PIPE,
+                text = True,
+                check=True
+            )
         if print_stdout:
             print(apply_result.stdout)
         else:
@@ -125,40 +136,60 @@ def setup_terraform(
 
 
 @app.command(name="teardown-infra")
-def destroy_terraform():
-    project_name = questionary.text("Enter the project name...", default="test").ask()
-    repo_link = questionary.text("Enter the link to the repo, if one is not provided, the creator's repo will be used as a tag value", default="").ask()
-    stream_name = questionary.text("Enter the name of the stream...", default="stream").ask()
-    stream_mode = questionary.select(
-        "Which stream mode did you use for the stream",
-        choices = [mode.value for mode in StreamMode],
-        style=custom_style_fancy
-                                            ).ask()
+def destroy_terraform(
+    project_name: str | None = typer.Option(None, "--project-name", help="The name of the project. To be appended to the stream name"),
+    repo_link: str | None = typer.Option(None, "--repo-link", help="The link of the repo. Defaults to the creator's repo"),
+    stream_name: str | None = typer.Option(None, "--stream-name", help="The name of the kinesis stream"),
+    stream_mode: str | None = typer.Option(None, "--stream-mode", help="Either PROVISIONED or ON_DEMAND"),
+    print_stdout: bool | None = typer.Option(None, "--print / --no-print", help="True if you want the outputs to be printed else False"),
+    destroy: bool | None = typer.Option(None, "--destroy / --confirm-destroy", help="If you want the resources to be automatically destroyed or not"),
+
+):
+    if not project_name:
+        project_name = questionary.text("Enter the project name...", default="test").ask()
+    if not stream_name:
+        stream_name = questionary.text("Enter the name of the stream...", default="stream").ask()
+    if not stream_mode:
+        stream_mode = questionary.select(
+            "Which stream mode did you use for the stream",
+            choices = [mode.value for mode in StreamMode],
+            style=custom_style_fancy
+                                                ).ask()
     
+    if print_stdout is None:
+        print_stdout = questionary.confirm("Would you like all outputs to be printed to the console?").ask()
+
     vars = [
         f"-var=project_name={project_name}",
         f"-var=stream_name={stream_name}",
-        f"-var=stream_mode={stream_mode}"
+        f"-var=stream_mode={stream_mode.upper()}"
     ]
     
-    if repo_link != "":
+    if repo_link:
         vars.append(f"-var=repo_link={repo_link}")
-
-    destroy = questionary.confirm("Are you sure you want to destroy ALL infrastructure?").ask()
     
-    if destroy == "No":
-        questionary.print("Cancelling process....", style="bold italic fg:ansired")
-        return
+    if not destroy:
+        destroy = questionary.confirm("Are you sure you want to destroy ALL infrastructure?").ask()
+        if not destroy:
+            questionary.print("Process cancelled.", style="bold italic fg:ansired")
+            return
+    else:
+        questionary.print("Beginning teardown of resources...", style="bold italic fg:ansimagenta")
     
-    result = subprocess.run(
-        args=["terraform", "destroy", "--auto-approve", *vars], 
-        cwd=terraform_dir,
-        stdout= subprocess.PIPE,
-        stderr= subprocess.PIPE,
-        text = True,
-        check=True
-        )
+    MAGENTA = "\033[95m"
 
+    with yaspin(text=f"{MAGENTA}Running terraform destroy", color="magenta") as sp:
+        result = subprocess.run(
+            args=["terraform", "destroy", "--auto-approve", *vars], 
+            cwd=terraform_dir,
+            stdout= subprocess.PIPE,
+            stderr= subprocess.PIPE,
+            text = True,
+            check=True
+            )
+    if print_stdout:
+        print(result.stdout)
+        
     if result.returncode == 0:
         questionary.print("All resources have been torn down.", style="bold italic fg:ansigreen")
     else:
@@ -172,8 +203,8 @@ def return_results(
     partition_key: str = typer.Option(..., "--partition-key", "-p", help="The partition key for the message broker"), 
     date_from: str | None = typer.Option(None, "--date-from", "-d", help="The date from which to start checking for articles"),
     ):
-
     broker_results =  message_publisher(search_term, message_broker_ref, partition_key, date_from)
+
     
     # rich.print(broker_results)
 

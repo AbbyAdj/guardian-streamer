@@ -4,3 +4,4 @@ boto3-stubs[kinesis]==1.40.36
 python-dotenv
 typer
 questionary
+yaspin
