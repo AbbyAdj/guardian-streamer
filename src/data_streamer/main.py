@@ -3,10 +3,11 @@ import logging
 import os
 import boto3
 from mypy_boto3_kinesis.client import KinesisClient
-from src.data_streamer.guardian import get_articles
-from src.data_streamer.kinesis import publish_to_stream, NoPartitionKeyProvided
+from data_streamer.guardian import get_articles
+from data_streamer.kinesis import publish_to_stream, NoPartitionKeyProvided
 
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
@@ -82,7 +83,9 @@ def message_publisher(
             )
 
             failed_records = broker_results["failed"]
+
             if len(failed_records) == 0:
+                logger.info("All records have been successfully pushed to the stream")
                 return failed_records
 
             if retry == retries:

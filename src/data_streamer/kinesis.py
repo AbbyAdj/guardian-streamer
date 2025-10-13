@@ -2,7 +2,7 @@ import json
 import logging
 from typing import Dict, List
 from mypy_boto3_kinesis.client import KinesisClient
-from src.data_streamer.utils.types import StreamMode
+from data_streamer.utils.types import StreamMode
 
 
 class NoPartitionKeyProvided(Exception):
@@ -10,6 +10,7 @@ class NoPartitionKeyProvided(Exception):
 
 
 logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(name)-12s %(levelname)-8s %(message)s",
