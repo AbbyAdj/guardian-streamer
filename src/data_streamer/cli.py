@@ -2,8 +2,8 @@ from pathlib import Path
 import subprocess
 import typer
 from typing_extensions import Annotated
-from src.data_streamer.utils.types import StreamMode
-from src.data_streamer.main import message_publisher
+from data_streamer.utils.types import StreamMode
+from data_streamer.main import message_publisher
 import rich
 import questionary
 from yaspin import yaspin
@@ -68,7 +68,6 @@ if __name__ == "__main__":
 
 # MAGENTA = "\033[95m"
 
-# @DeprecationWarning("This feature will be ")
 # def terraform_init(
 #     bucket: str | None, 
 #     key: str | None, 
