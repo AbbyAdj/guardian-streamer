@@ -99,9 +99,3 @@ def publish_to_stream(
         len(output["failed"]),
     )
     return output
-
-
-if __name__ == "__main__":
-    import boto3
-
-    x = publish_to_stream(boto3.client("kinesis"), "test", ["stuff", "2", "3"], "test_key")

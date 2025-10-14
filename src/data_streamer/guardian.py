@@ -76,8 +76,3 @@ def get_articles(
         )
         return output
 
-
-if __name__ == "__main__":
-    # test()
-    x = get_articles("food")
-    # pprint(x)
