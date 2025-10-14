@@ -1,5 +1,5 @@
 import pytest
-from src.data_streamer.kinesis import create_stream, publish_to_stream
+from src.data_streamer.kinesis import publish_to_stream
 
 # TODO: Finish tests for create_stream, it's not important right now.
 

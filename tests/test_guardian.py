@@ -10,9 +10,6 @@ class TestGetArticles:
     search_item = "random-search-item"
     date_from = "2025-01-01"
 
-    @pytest.mark.skip("")
-    def test_raises_error_for_missing_guardian_key(self):
-        pass
 
     def test_returns_empty_results_list_if_not_200_status_code(self, mock_requests_404):
         result = get_articles(self.search_item)
