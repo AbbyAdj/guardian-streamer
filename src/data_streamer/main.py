@@ -105,13 +105,3 @@ def message_publisher(
     except Exception:
         logger.error("There was an unknown error.", exc_info=True)
 
-
-if __name__ == "__main__":
-    results = message_publisher(
-        search_term="python",
-        message_broker_ref="test-stream",
-        date_from="2025-09-20",
-        partition_key="test_key",
-    )
-
-    # pprint(results)
