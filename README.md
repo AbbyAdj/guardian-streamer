@@ -78,7 +78,10 @@ pip install build
 # then:
 
 python -m build
+pip install dist/data_streaming_project-1.0.0-py3-none-any.whl
+pip install dist/data_streaming_project-1.0.0-tar.gz
 
+# Note that the file name might be different if it is a different version from 1.0.0
 
 ```
 
